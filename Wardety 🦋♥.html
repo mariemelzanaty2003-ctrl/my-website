@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wardety 🦋♥️</title>
+<meta name="claude:search" content="Arabic surprise page with a password screen, a night sky of twelve message stars arranged as a heart, and a final question with fireworks and sound.">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#150f33;--sky2:#3a1f5c;--ink:#fdf3ff;--rose:#ff6fa5;--gold:#ffd98a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:linear-gradient(var(--sky),var(--sky2)) fixed,var(--sky);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#fx{z-index:5}
+section{position:relative;min-height:100%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+section.on{display:flex}
+h1,h2{font-family:'Aref Ruqaa',serif}
+h1{font-size:2.6rem;direction:ltr}
+h2{font-size:1.7rem;line-height:1.7}
+input,button{font:inherit;font-size:1.15rem;border-radius:40px;padding:12px 28px;border:1px solid var(--rose)}
+input{background:#ffffff14;color:var(--ink);text-align:center;direction:ltr;width:min(280px,100%)}
+button{background:var(--rose);color:#2a0b22;font-weight:700;cursor:pointer}
+button.alt{background:none;color:var(--ink)}
+#heart{position:relative;width:min(94vw,420px,70vh);aspect-ratio:1;direction:ltr}
+#heart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+polygon{fill:none;stroke:var(--gold);stroke-width:.8;stroke-linejoin:round;stroke-dasharray:300;stroke-dashoffset:300;transition:stroke-dashoffset 3s,fill 2s 2.5s}
+.done polygon{stroke-dashoffset:0;fill:#ff6fa555;filter:drop-shadow(0 0 3px var(--rose))}
+.star{position:absolute;width:48px;height:48px;margin:-24px;padding:0;border:0;background:none;color:#b9a9e8;font-size:2.4rem;line-height:48px}
+.star.read{color:var(--gold);text-shadow:0 0 14px var(--gold)}
+#box{position:fixed;inset:0;z-index:4;background:#0b0620d9;display:none;align-items:center;justify-content:center;padding:20px}
+#card{background:var(--sky2);border:1px solid var(--rose);border-radius:24px;padding:26px 22px;max-width:420px;width:100%;max-height:80vh;overflow:auto}
+#msg{font-size:1.25rem;line-height:2;margin-bottom:18px;white-space:pre-line}
+.row{display:flex;gap:14px}
+@media(prefers-reduced-motion:reduce){polygon{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><canvas id="fx"></canvas>
+
+<section class="on" id="s1">
+  <h1>Wardety🦋♥️</h1>
+  <input id="pw" inputmode="numeric" placeholder="يوم / شهر / سنة" aria-label="الباسورد" maxlength="10">
+  <button id="go">افتح السما</button>
+  <p id="err" role="alert"></p>
+  <a href="https://www.youtube.com/results?search_query=%D8%B4%D9%8A%D8%B1%D9%8A%D9%86+%D9%84%D9%88+%D8%BA%D8%A8%D8%AA+%D8%A8%D8%AD%D9%86%D9%84%D9%87%D8%A7" target="_blank" rel="noopener" style="color:var(--gold)">🎵 اسمعي أغنية شيرين</a>
+</section>
+
+<section id="s2">
+  <h2 id="head">سمانا فيها 12 نجمة<br>دوسي على كل نجمة</h2>
+  <div id="heart"><svg viewBox="0 0 100 100"><polygon id="line"/></svg></div>
+  <p id="count">0 من 12</p>
+  <button id="next" hidden>لسه فيه سؤال ♥️</button>
+</section>
+
+<section id="s3">
+  <h2 id="q">تحبي تكملي 2027 معايا؟</h2>
+  <div class="row" id="ans"><button id="yes">أكيد ♥️</button><button class="alt" id="no">لا</button></div>
+  <p id="after"></p>
+  <p style="margin-top:40px;color:var(--gold)"><bdi dir="ltr">Developed by Mariem Zanaty</bdi></p>
+</section>
+
+<div id="box" role="dialog" aria-modal="true"><div id="card"><p id="msg"></p><button id="close">اقفلي الرسالة</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const M=[
+"انا فاكره كل حاجه بينا زي اول يوم مثلا اتعرفت عليكي فيه",
+"من اول يوم دخلتي قلبي وروحي معرفش ليه معرفش عملتها ازاي دي",
+"بتمني تفضلي جمبي طول العمر ومتسبنيش ابدا ياوردتي وتفضلي جمبي طول العمر",
+"أتمنى تفضلي دايمًا بتضحكي من قلبك، وتفضلي عندك ألف سبب يخلي عينيكي تلمع من الفرحة حتى في الأيام اللي مش سهلة وانا دايما جمبك ومش هسيبك",
+"أنا بحب تفاصيلك الصغيرة قبل الكبيرة كلامك ضحكتك جنانك وحتى الحاجات اللي إنتي مش واخدة بالك إنها مميزة لانك كله علي بعضك بالنسبالي مميزه",
+"أوعدك إني هفضل أفرح لفرحتك من قلبي وأشجعك في خطواتك وأكون من الناس اللي تتمني تشاركيهم أخبارك الحلوة قبل أي حد واتمني تكوني دايما بخير",
+"سنة بتخلص وسنة جديدة بتقرب وأنا كل اللي بتمناه إن اسمك يفضل موجود في كل سنيني الجاية وإننا نفضل نخلق ذكريات نحكي عنها ونضحك",
+"كل سنة وإنتي واحدة من أجمل الصدف اللي حصلت وكل سنة وإحنا سوا بنكبر ونحقق أحلامنا ونعدي الأيام الحلوة والصعبة بإيد بعض. مش عايزة السنة الجديدة تكون مجرد رقم اتغير في التقويم عايزاها تكون سنة مليانة حكايات لينا وضحك لينا وذكريات محدش يعرف قيمتها غيرنا يارب ميبقاش لينا آخر في حياة بعض وكل سنة نختار بعض من جديد. بحب وجودك في سنيني ويا رب كل السنين الجاية تجمعنا ❤️",
+"أعلن رسميًا إنك من الأشخاص اللي مينفعش يتكرروا وإن وجودك مش قابل للاستبدال وإنك كسبتي مكانة مش محتاجة منافسة ولا مقارنة",
+"حطيتلك في الرسالة دي أمنيات كتير: فرحة تيجي من غير ميعاد، باب يتفتح بعد طول انتظار، حلم يبقى حقيقة، وأيام متحتاجيش فيها تقولي أنا حاجه غير انك فرحانه من كل قلبك\n\nهتفضل معاكي المسدج دي لما تحبي تشوفيها تفتحيها",
+"لو قابلت ألف شخص، مش شرط ألاقي حد شبهك، لأن الحكاية مش في التشابه، الحكاية إن ليكي طريقتك الخاصة اللي خلتك إنتِ، ومحدش يقدر ياخد مكانك بنفس الطريقة",
+"المشكله اني بقيت اتكلم زيك واعمل كل حاجه زيك بحبك قد الدنيا"];
+const P=[[50,28],[64,14],[82,14],[93,31],[87,50],[70,69],[50,88],[30,69],[13,50],[7,31],[18,14],[36,14]];
+const read=new Set();
+$("line").setAttribute("points",P.join(" "));
+const show=id=>{document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)};
+
+let ac;
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type="playback";ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function tone(f,d,type,v,end){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end||f,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function boom(){if(!ac)return;const n=ac.sampleRate*.6,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=1800;s.buffer=b;s.connect(f).connect(ac.destination);s.start();tone(120,.4,"sine",.5,40)}
+
+function login(){
+  audio();
+  const v=$("pw").value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\D/g,"");
+  if(v==="20052001"){$("pw").blur();show("s2")}else $("err").textContent="الباسورد مش صح، جربي تاني 🦋";
+}
+$("go").onclick=login;
+$("pw").onkeydown=e=>{if(e.key==="Enter")login()};
+
+let cur;
+P.forEach(([x,y],i)=>{
+  const b=document.createElement("button");
+  b.className="star";b.textContent="★";b.setAttribute("aria-label","نجمة "+(i+1));
+  b.style.left=x+"%";b.style.top=y+"%";
+  b.onclick=()=>{cur={i,b};audio();tone(660+i*50,.5,"sine",.2);$("msg").textContent=M[i];$("box").style.display="flex";$("card").scrollTop=0};
+  $("heart").appendChild(b);
+});
+$("close").onclick=()=>{
+  $("box").style.display="none";
+  const before=read.size;
+  read.add(cur.i);cur.b.classList.add("read");
+  $("count").textContent=read.size+" من 12";
+  if(before<12&&read.size===12){
+    $("heart").classList.add("done");
+    $("head").textContent="كل النجوم اتوصلت ببعض ♥️";
+    [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.9,"triangle",.2),i*350));
+    setTimeout(()=>$("next").hidden=false,3500);
+  }
+};
+$("next").onclick=()=>show("s3");
+$("no").onclick=()=>$("after").textContent="متأكدة؟ فكري تاني 🥺";
+
+const bg=$("bg"),fx=$("fx"),b=bg.getContext("2d"),c=fx.getContext("2d");
+function size(){for(const e of[bg,fx]){e.width=innerWidth;e.height=innerHeight}b.fillStyle="#fff";for(let i=0;i<150;i++){b.globalAlpha=.2+Math.random()*.7;b.beginPath();b.arc(Math.random()*bg.width,Math.random()*bg.height,Math.random()*1.5,0,7);b.fill()}}
+size();addEventListener("resize",size);
+let parts=[],running=false;
+function burst(){
+  const x=fx.width*(.15+Math.random()*.7),y=fx.height*(.1+Math.random()*.5),h=Math.random()*360;
+  for(let i=0;i<70;i++){const a=Math.random()*6.28,s=Math.random()*5+1;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,h})}
+  boom();
+  if(!running){running=true;draw()}
+}
+function draw(){
+  c.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.l>0);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.98;p.l-=.013;c.globalAlpha=Math.max(p.l,0);c.fillStyle=`hsl(${p.h} 100% 68%)`;c.beginPath();c.arc(p.x,p.y,2.5,0,7);c.fill()}
+  if(parts.length)requestAnimationFrame(draw);else running=false;
+}
+$("yes").onclick=()=>{
+  audio();
+  $("ans").hidden=true;
+  $("q").textContent="يبقى 2027 بتاعتنا إحنا الاتنين ♥️";
+  $("after").textContent="كل سنة وإنتي معايا يا Wardety 🦋";
+  let n=0;burst();
+  const t=setInterval(()=>{burst();if(++n>14)clearInterval(t)},500);
+};
+</script>
+</body>
+</html>
